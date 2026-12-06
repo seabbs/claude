@@ -43,6 +43,7 @@ Always respond in UK English
 ## Workflow
 - Use parallel subagents where possible (subject to compute headroom — see Compute awareness), each with relevant /skills in their prompt
 - Before implementing new features, search codebase for existing similar functionality
+- To open files in my Neovim, run `open-in-nvim FILE[:LINE] ...`. It finds the nvim running in this tmux session through the pane option `@nvim_server`. Never start a new nvim yourself
 - Follow Red/Green TDD: write a failing test, commit, make it pass, commit, refactor, commit
 - Commit after each small unit of completed work without waiting to be asked
 - Run tests before committing code changes (failing tests are expected for red TDD commits)
