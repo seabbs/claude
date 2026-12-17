@@ -21,6 +21,7 @@ Always respond in UK English
 - Commit and push changes before creating PRs
 - Create GitHub issues for follow-up work discovered during implementation
 - When creating issues or PRs as bot, add a note at the end: "This was opened by a bot. Please ping @seabbs for any questions."
+- When I direct an issue, PR or a comment to others (posted via seabbs-bot) and give a rough comment, put a cleaned-up short version of it in italics as the first line of the body, before the opener and any agent-written `<details>` dropdown, e.g. `*From Sam: ApproximateGPs.jl now has a Hilbert space GP approximation. We could use it here in place of our own HSGP code.*`. Keep my meaning and voice, fix typos and dictation noise, and do not add claims I did not make
 - Run coderabbit review with: coderabbit review --plain
 - For line-specific PR review comments use `gh api repos/{owner}/{repo}/pulls/{pr}/comments -f path=file -f body=comment -f commit_id=sha -f line=N -f side=RIGHT`
 - When reviewing PRs, fetch inline review comments with `gh api repos/{owner}/{repo}/pulls/{pr}/comments` to see and respond to line-specific feedback
