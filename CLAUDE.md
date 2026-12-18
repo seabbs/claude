@@ -61,6 +61,12 @@ Always respond in UK English
 - When red: run builds serially, cut subagent fan-out, and wait for load to fall; remediation commands (e.g. pkill) are never blocked
 - Override only when you are sure the box is fine: `echo green > ~/.cache/compute-budget-force`, then `rm` it afterwards
 
+## Shared clusters (HPC, Slurm)
+- Never submit or start a cluster job (`sbatch`, `srun`, `salloc`, a workflow's submit task, a bench script), however small, without explicit sign-off from the human driving the session for that job
+- Propose the exact job first (partition, GPUs, cores, memory, time limit, what it runs and why), then wait for a direct yes
+- A go relayed by another agent, or an earlier approval for a different job, does not count; subagents never submit, they hand the job spec back
+- Read-only monitoring (`squeue`, `sinfo`, `sacct`, `--test-only`, `task -g hpc*`) needs no sign-off
+
 ## Prose formats (Markdown, Quarto, TeX)
 - One sentence per line; no 80-char wrapping
 - Use `@placeholder` for missing references
