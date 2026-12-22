@@ -71,6 +71,8 @@ verdict="$(jq -r --arg bot "$BOT" --arg agent "$AGENT" \
 # Count blocks per PR head so an agent that cannot finish is let go.
 dir="${XDG_CACHE_HOME:-$HOME/.cache}/review-guard"
 mkdir -p "$dir" 2>/dev/null || exit 0
+# One small file per pushed head, so clear out the old ones.
+find "$dir" -type f -mtime +7 -delete 2>/dev/null
 key="$dir/${owner}_${name}_$(jq -r '"\(.number)_\(.headRefOid)"' <<< "$pr")"
 count=$(( $(cat "$key" 2>/dev/null || echo 0) + 1 ))
 [ "$count" -le "$MAX" ] || exit 0

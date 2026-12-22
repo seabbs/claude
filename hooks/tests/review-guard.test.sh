@@ -46,9 +46,9 @@ gql() { # gql <reviewed> [thread...]
 }
 
 fails=0
-# expect <allow|block> <name> [cwd]
+# expect <allow|block> <name> [cwd] [text the reason must contain]
 expect() {
-  local want=$1 name=$2 cwd=${3:-$tmp/repo} out got
+  local want=$1 name=$2 cwd=${3:-$tmp/repo} text=${4:-} out got
   out="$(jq -nc --arg d "$cwd" '{cwd: $d, stop_hook_active: false}' |
     PATH="$tmp/bin:$PATH" XDG_CACHE_HOME="$tmp/cache" bash "$guard")"
   if printf '%s' "$out" | grep -q '"decision": *"block"'; then
@@ -56,7 +56,7 @@ expect() {
   else
     got=allow
   fi
-  if [ "$got" = "$want" ]; then
+  if [ "$got" = "$want" ] && [[ "$out" == *"$text"* ]]; then
     echo "ok   $name"
   else
     echo "FAIL $name (want $want, got $got): $out"
@@ -75,13 +75,14 @@ RG_PR="$(pr seabbs-bot "$old")" RG_GQL="$(gql true "$answered")" \
 RG_PR="$(pr seabbs-bot "$old")" RG_GQL="$(gql true "$resolved")" \
   expect allow "resolved thread"
 RG_PR="$(pr seabbs-bot "$old")" RG_GQL="$(gql true "$open" "$answered")" \
-  expect block "unanswered thread"
+  expect block "unanswered thread" "" "https://x/t1"
 RG_PR="$(pr someone "$old")" RG_GQL="$(gql true "$open")" \
   expect allow "someone else's PR"
 RG_PR="$(pr seabbs "$old" false no-review)" RG_GQL="$(gql true "$open")" \
   expect allow "opted out with no-review"
 RG_PR="$(pr seabbs-bot "$now")" RG_GQL="$(gql false)" \
-  expect block "new PR still waiting for its review"
+  expect block "new PR still waiting for its review" "" \
+  "waiting for its first"
 RG_PR="$(pr seabbs-bot "$old")" RG_GQL="$(gql false)" \
   expect allow "old PR never reviewed"
 RG_PR="$(pr seabbs-bot "$now" true)" RG_GQL="$(gql false)" \
@@ -91,10 +92,18 @@ RG_PR="$(pr seabbs-bot "$now" true)" RG_GQL="$(gql false)" \
 rm -rf "$tmp/cache"
 for i in 1 2 3; do
   RG_PR="$(pr seabbs-bot "$old")" RG_GQL="$(gql true "$open")" \
-    expect block "unanswered, block $i"
+    expect block "unanswered, block $i" "" "block $i of 3"
 done
 RG_PR="$(pr seabbs-bot "$old")" RG_GQL="$(gql true "$open")" \
   expect allow "unanswered, gives up after 3 blocks"
+touch -t 202001010000 "$tmp/cache/review-guard/old"
+RG_PR="$(pr seabbs-bot "$now")" RG_GQL="$(gql true "$open")" \
+  REVIEW_GUARD_MAX=9 expect block "still blocks below a higher limit"
+if [ -e "$tmp/cache/review-guard/old" ]; then
+  echo "FAIL old counters are cleared out"; fails=$((fails + 1))
+else
+  echo "ok   old counters are cleared out"
+fi
 git -C "$tmp/repo" switch -q main
 RG_PR="$(pr seabbs-bot "$old")" RG_GQL="$(gql true "$open")" \
   expect allow "on the default branch"
