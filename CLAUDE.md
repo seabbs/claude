@@ -22,6 +22,7 @@ Always respond in UK English
 - Create GitHub issues for follow-up work discovered during implementation, written with the `issue-description` skill (problem, suspected cause and proposed fix up front, detail collapsed)
 - When creating issues or PRs as bot, add a note at the end: "This was opened by a bot. Please ping @seabbs for any questions."
 - Write every PR description with the `pr-description` skill: a short plain-language opener that links the issue it closes, an optional screenshot, then the full agent text inside `<details><summary>MODEL [effort]</summary>`. Pass the body with `--body-file`. A PreToolUse hook (`~/.claude/hooks/pr-body-guard.sh`) blocks `gh pr create`/`gh pr edit` bodies without it
+- When I direct an issue, PR or a comment to others (posted via seabbs-bot) and give a rough comment, put a cleaned-up short version of it in italics as the first line of the body, before the opener and any agent-written `<details>` dropdown, e.g. `*From Sam: ApproximateGPs.jl now has a Hilbert space GP approximation. We could use it here in place of our own HSGP code.*`. Keep my meaning and voice, fix typos and dictation noise, and do not add claims I did not make
 - Run coderabbit review with: coderabbit review --plain
 - For line-specific PR review comments use `gh api repos/{owner}/{repo}/pulls/{pr}/comments -f path=file -f body=comment -f commit_id=sha -f line=N -f side=RIGHT`
 - When reviewing PRs, fetch inline review comments with `gh api repos/{owner}/{repo}/pulls/{pr}/comments` to see and respond to line-specific feedback
