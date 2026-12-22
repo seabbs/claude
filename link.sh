@@ -20,6 +20,9 @@ link "CLAUDE.md"      "$HOME/.claude/CLAUDE.md"
 link "settings.json"  "$HOME/.claude/settings.json"
 link "commands"        "$HOME/.claude/commands"
 link "hooks"           "$HOME/.claude/hooks"
+# The nightly plugin update (dotfiles/scripts/update-claude-plugins.sh)
+# runs it from here.
+link "setup.sh"        "$HOME/.claude/setup.sh"
 # Skills are linked one by one: ~/.claude/skills also holds skills that
 # install scripts write, so the directory itself must not be a symlink.
 link "skills/julia-repl" "$HOME/.claude/skills/julia-repl"
